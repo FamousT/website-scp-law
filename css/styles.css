@@ -9,7 +9,7 @@
   --navy: #14213f;          /* deep navy sections / CTA */
   --navy-2: #1b2b4d;        /* lighter navy (hover / watermark) */
   --ink: #1c2744;           /* serif headings */
-  --body: #333d52;          /* body paragraph text */
+  --body: #232b3c;          /* body paragraph text */
   --muted: #555f76;         /* secondary muted text */
   --label: #4a5a80;         /* uppercase eyebrows / categories */
   --paper: #faf8f4;         /* warm ivory: the second white */
@@ -307,7 +307,7 @@ ul { list-style: none; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: flex-start;
+  justify-content: center;
   padding-top: clamp(1.5rem, 7vh, 4.5rem);
 }
 
@@ -3799,9 +3799,9 @@ body[data-page="offices"] #team .people-grid { grid-template-columns: 1fr; }
   font-size: 0.75rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--navy);
 }
 .evc-body { padding: 2rem; }
-.evc-meta { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.evc-meta { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--body); }
 .evc-name { margin-top: 0.75rem; font-family: var(--serif); font-weight: 400; font-size: 1.25rem; line-height: 1.375; color: var(--ink); }
-.evc-text { margin-top: 0.75rem; font-size: 0.875rem; line-height: 1.625; color: var(--muted); }
+.evc-text { margin-top: 0.75rem; font-size: 0.875rem; line-height: 1.625; color: var(--body); }
 @media (max-width: 600px) { .evc-body { padding: 1.5rem; } }
 /* Events slider */
 .evc-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
