@@ -5,6 +5,10 @@
 (function () {
   "use strict";
 
+  /* Lets the CSS show .reveal content when scripts do not run. */
+  document.documentElement.classList.add("js");
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const header = document.getElementById("siteHeader");
   const nav = document.getElementById("primaryNav");
   const toggle = document.getElementById("menuToggle");
@@ -41,14 +45,24 @@
     });
   };
 
+  const isDrawer = () => !window.matchMedia(DRAWER_MQ).matches;
+
   const setMenu = (open) => {
     if (!nav || !toggle) return;
+    const wasOpen = nav.classList.contains("open");
     nav.classList.toggle("open", open);
     toggle.classList.toggle("open", open);
     document.body.classList.toggle("menu-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     if (backdrop) backdrop.classList.toggle("is-shown", open);
     if (!open) collapseSubmenus();
+    /* move focus into the drawer when it opens, and back to the button when it closes */
+    if (open && !wasOpen && isDrawer()) {
+      const first = nav.querySelector("a, button");
+      if (first) window.setTimeout(() => first.focus(), 60);
+    } else if (!open && wasOpen && isDrawer() && nav.contains(document.activeElement)) {
+      toggle.focus();
+    }
   };
 
   const closeMenu = () => setMenu(false);
@@ -58,7 +72,24 @@
     if (backdrop) backdrop.addEventListener("click", closeMenu);
     nav.querySelectorAll("a").forEach((l) => l.addEventListener("click", closeMenu));
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeMenu();
+      if (e.key === "Escape") {
+        if (nav.classList.contains("open")) {
+          closeMenu();
+          toggle.focus();
+        }
+        return;
+      }
+      /* keep Tab inside the open drawer (the toggle stays reachable to close it) */
+      if (e.key === "Tab" && nav.classList.contains("open") && isDrawer()) {
+        const items = [toggle].concat(
+          Array.from(nav.querySelectorAll("a, button")).filter((el) => el.offsetParent !== null && getComputedStyle(el).visibility !== "hidden")
+        );
+        /* the toggle sits after the nav in the page, so move focus by hand */
+        const i = items.indexOf(document.activeElement);
+        e.preventDefault();
+        const nextIndex = i === -1 ? 0 : (i + (e.shiftKey ? -1 : 1) + items.length) % items.length;
+        items[nextIndex].focus();
+      }
     });
 
     /* accordion toggles — hidden by CSS above the drawer breakpoint */
@@ -79,6 +110,24 @@
         btn.setAttribute("aria-expanded", String(willOpen));
       });
       item.appendChild(btn);
+    });
+
+    /* Escape hides the desktop mega-menu until the pointer or focus leaves it (WCAG 1.4.13) */
+    dropItems.forEach((item) => {
+      item.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || isDrawer()) return;
+        item.classList.add("is-dismissed");
+        const link = item.querySelector(".nav-link");
+        if (link && item.contains(document.activeElement) && document.activeElement !== link) link.focus();
+      });
+      item.addEventListener("mouseleave", () => item.classList.remove("is-dismissed"));
+      item.addEventListener("focusout", (e) => {
+        if (!item.contains(e.relatedTarget)) item.classList.remove("is-dismissed");
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || isDrawer()) return;
+      dropItems.forEach((item) => { if (item.matches(":hover")) item.classList.add("is-dismissed"); });
     });
 
     /* leaving drawer widths (rotate / resize) resets everything */
@@ -105,7 +154,11 @@
       if (!target) return;
       e.preventDefault();
       const y = target.getBoundingClientRect().top + window.scrollY - 90;
-      window.scrollTo({ top: y, behavior: "smooth" });
+      window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
+      /* move keyboard focus too, so the skip link and in-page links work for keyboard users */
+      if (!target.matches("a[href], button, input, select, textarea, [tabindex]")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+      if (history.replaceState) history.replaceState(null, "", id);
     });
   });
 
@@ -228,6 +281,10 @@
     const bars = Array.from(document.querySelectorAll(".hero-bar"));
     const caption = document.querySelector(".hero-caption");
     const controls = document.getElementById("heroControls");
+    const hero = document.querySelector(".hero");
+    const pauseBtn = document.querySelector("[data-hero-pause]");
+    /* WCAG 2.2.2: visitors can stop the slideshow; it never starts for reduced-motion users */
+    let paused = reduceMotion;
 
     const cssMs = getComputedStyle(document.documentElement)
       .getPropertyValue("--hero-slide-ms")
@@ -272,7 +329,18 @@
     };
     const start = () => {
       stop();
+      if (paused) return;
       timer = setInterval(() => show(index + 1), HOLD);
+    };
+    const setPaused = (p) => {
+      paused = p;
+      if (hero) hero.classList.toggle("is-paused", p);
+      if (pauseBtn) {
+        pauseBtn.setAttribute("aria-pressed", p ? "true" : "false");
+        pauseBtn.setAttribute("aria-label", p ? "Play slideshow" : "Pause slideshow");
+      }
+      if (p) stop();
+      else start();
     };
     const goTo = (n) => {
       show(n);
@@ -283,6 +351,7 @@
       controls.addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
+        if (btn.hasAttribute("data-hero-pause")) { setPaused(!paused); return; }
         const dir = btn.getAttribute("data-hero");
         const jump = btn.getAttribute("data-hero-go");
         if (dir === "next") goTo(index + 1);
@@ -293,11 +362,11 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stop();
-      else goTo(index + 1);
+      else if (!paused) goTo(index + 1);
     });
 
     show(index);
-    start();
+    setPaused(paused);
   })();
 
   /* ============================================================
@@ -680,7 +749,12 @@
       el.classList.remove("is-invalid");
       el.removeAttribute("aria-invalid");
       const next = el.parentNode.querySelector(".field-error");
-      if (next) next.remove();
+      if (next) {
+        const ids = (el.getAttribute("aria-describedby") || "").split(" ").filter((x) => x && x !== next.id);
+        if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+        else el.removeAttribute("aria-describedby");
+        next.remove();
+      }
     };
 
     const setError = (el, msg) => {
@@ -689,8 +763,12 @@
       if (!el.parentNode.querySelector(".field-error")) {
         const p = document.createElement("p");
         p.className = "field-error";
+        p.id = (el.id || el.name) + "-error";
         p.textContent = msg;
         el.parentNode.appendChild(p);
+        const ids = (el.getAttribute("aria-describedby") || "").split(" ").filter(Boolean);
+        if (ids.indexOf(p.id) === -1) ids.push(p.id);
+        el.setAttribute("aria-describedby", ids.join(" "));
       }
     };
 
@@ -1143,6 +1221,16 @@
     document.addEventListener("keydown", (e) => {
       if (box.hidden) return;
       if (e.key === "Escape") { close(); return; }
+      if (e.key === "Tab") {
+        const items = Array.from(box.querySelectorAll("a[href], button")).filter((el) => !el.hidden && el.offsetParent !== null);
+        if (!items.length) return;
+        const firstEl = items[0];
+        const lastEl = items[items.length - 1];
+        if (!box.contains(document.activeElement)) { e.preventDefault(); firstEl.focus(); }
+        else if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+        else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+        return;
+      }
       if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomTo(scale * STEP); return; }
       if (e.key === "-" || e.key === "_") { e.preventDefault(); zoomTo(scale / STEP); return; }
       if (e.key === "0") { e.preventDefault(); reset(); return; }
@@ -1184,11 +1272,11 @@
           bar.style.left = (max > 0 ? (x / max) * (100 - vis * 100) : 0) + "%";
         }
       };
-      if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
-      if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+      if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: reduceMotion ? "auto" : "smooth" }));
+      if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: reduceMotion ? "auto" : "smooth" }));
       track.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight") { e.preventDefault(); track.scrollBy({ left: step(), behavior: "smooth" }); }
-        if (e.key === "ArrowLeft") { e.preventDefault(); track.scrollBy({ left: -step(), behavior: "smooth" }); }
+        if (e.key === "ArrowRight") { e.preventDefault(); track.scrollBy({ left: step(), behavior: reduceMotion ? "auto" : "smooth" }); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); track.scrollBy({ left: -step(), behavior: reduceMotion ? "auto" : "smooth" }); }
       });
       track.addEventListener("scroll", update, { passive: true });
       window.addEventListener("resize", update);
@@ -1277,6 +1365,7 @@
           a.appendChild(meta(post));
           a.appendChild(el("h3", "il-title", plain(post.title.rendered)));
           a.appendChild(el("p", "il-desc", shorten(plain(post.excerpt && post.excerpt.rendered), 160)));
+          a.appendChild(el("span", "sr-only", " (opens in a new tab)"));
           return a;
         });
         list.replaceChildren(...rows);

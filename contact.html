@@ -43,7 +43,7 @@
       <nav class="nav" id="primaryNav" aria-label="Primary">
         <a href="about-us.html" class="nav-link">About Us</a>
         <div class="nav-item">
-          <a href="practice-areas.html" class="nav-link" aria-haspopup="true">Practice Areas<span class="nav-caret" aria-hidden="true"></span></a>
+          <a href="practice-areas.html" class="nav-link">Practice Areas<span class="nav-caret" aria-hidden="true"></span></a>
           <div class="nav-panel nav-panel--groups nav-panel--flat nav-panel--mega">
           <div class="nav-mega-intro">
             <p class="nav-mega-eyebrow">Practice Areas</p>
@@ -85,7 +85,7 @@
         <a href="contact.html" class="nav-btn active">Contact</a>
       </nav>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-controls="primaryNav" aria-label="Menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -132,17 +132,18 @@
           <input type="hidden" name="from_name" value="SimmonsCooper Partners website" />
           <input type="checkbox" name="botcheck" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
+          <p class="form-required-note">Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
           <div class="form-grid">
             <div class="field field--full">
-              <label class="field-label" for="enqName">Full name <span class="req">*</span></label>
+              <label class="field-label" for="enqName">Full name <span class="req" aria-hidden="true">*</span></label>
               <input class="input" id="enqName" name="name" type="text" required autocomplete="name" />
             </div>
             <div class="field">
-              <label class="field-label" for="enqPhone">Phone <span class="req">*</span></label>
+              <label class="field-label" for="enqPhone">Phone <span class="req" aria-hidden="true">*</span></label>
               <input class="input" id="enqPhone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" />
             </div>
             <div class="field">
-              <label class="field-label" for="enqEmail">Email <span class="req">*</span></label>
+              <label class="field-label" for="enqEmail">Email <span class="req" aria-hidden="true">*</span></label>
               <input class="input" id="enqEmail" name="email" type="email" required autocomplete="email" />
             </div>
             <div class="field field--full">
@@ -150,7 +151,7 @@
               <input class="input" id="enqOrg" name="organisation" type="text" autocomplete="organization" />
             </div>
             <div class="field field--full">
-              <label class="field-label" for="enqMessage">Enquiry <span class="req">*</span></label>
+              <label class="field-label" for="enqMessage">Enquiry <span class="req" aria-hidden="true">*</span></label>
               <textarea class="textarea" id="enqMessage" name="enquiry" required
                         placeholder="Tell us briefly what you are working on."></textarea>
             </div>
@@ -215,7 +216,7 @@
             <iframe hidden title="Map of the Abuja office" data-consent-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3939.629083809876!2d7.493990474014771!3d9.097512887914805!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x104e0a6ebe6d50fd%3A0xd21ab537aa3e38d3!2s9%20Rima%20St%2C%20Maitama%2C%20Abuja%20904101%2C%20Federal%20Capital%20Territory!5e0!3m2!1sen!2sng!4v1789708579165!5m2!1sen!2sng" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
           </div>
           <div class="office-actions">
-            <a class="btn btn--whatsapp" href="https://wa.me/2349030710071" target="_blank" rel="noopener" data-track="cta:whatsapp:abuja">Chat with us</a>
+            <a class="btn btn--whatsapp" href="https://wa.me/2349030710071" target="_blank" rel="noopener" data-track="cta:whatsapp:abuja">Chat with us<span class="visually-hidden"> (opens in a new tab)</span></a>
             <a class="btn btn--outline-ink" href="mailto:abuja@scp-law.com" data-track="cta:email:abuja">Send an email</a>
           </div>
         </div>
@@ -235,7 +236,7 @@
           <input type="hidden" name="subject" value="Newsletter sign-up &#8212; contact page" />
           <input type="hidden" name="from_name" value="SimmonsCooper Partners website" />
           <input type="checkbox" name="botcheck" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <label class="field-label is-hidden" for="newsletterContact-email">Email address</label>
+          <label class="field-label visually-hidden" for="newsletterContact-email">Email address</label>
           <input class="input" id="newsletterContact-email" name="email" type="email" placeholder="Your email address" autocomplete="email" required />
           <button class="btn btn--primary" type="submit" data-track="form:submit:newsletterContact">Subscribe</button>
           <label class="check newsletter-consent" for="newsletterContact-consent"><input type="checkbox" id="newsletterContact-consent" name="consent" value="yes" required /> <span>I agree to receive email updates from SimmonsCooper Partners. I can unsubscribe at any time. See our <a href="privacy.html">Privacy Policy</a>.</span></label>

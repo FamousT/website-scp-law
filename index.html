@@ -43,7 +43,7 @@
       <nav class="nav" id="primaryNav" aria-label="Primary">
         <a href="about-us.html" class="nav-link">About Us</a>
         <div class="nav-item">
-          <a href="practice-areas.html" class="nav-link" aria-haspopup="true">Practice Areas<span class="nav-caret" aria-hidden="true"></span></a>
+          <a href="practice-areas.html" class="nav-link">Practice Areas<span class="nav-caret" aria-hidden="true"></span></a>
           <div class="nav-panel nav-panel--groups nav-panel--flat nav-panel--mega">
           <div class="nav-mega-intro">
             <p class="nav-mega-eyebrow">Practice Areas</p>
@@ -85,7 +85,7 @@
         <a href="contact.html" class="nav-btn">Contact</a>
       </nav>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-controls="primaryNav" aria-label="Menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -142,6 +142,7 @@
       </div>
 
       <div class="hero-controls" id="heroControls">
+        <button class="hero-pause" type="button" data-hero-pause aria-pressed="false" aria-label="Pause slideshow"><svg class="hero-pause-bars" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/></svg><svg class="hero-pause-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></button>
         <button class="hero-arrow" type="button" data-hero="prev" aria-label="Previous image">&#8592;</button>
         <div class="hero-bars">
           <button class="hero-bar is-active" type="button" data-hero-go="0" aria-label="Show image 1"><span class="hero-bar-fill"></span></button>
@@ -151,7 +152,7 @@
         <button class="hero-arrow" type="button" data-hero="next" aria-label="Next image">&#8594;</button>
       </div>
 
-      <span class="hero-caption" aria-live="polite">Lagos &mdash; Victoria Island</span>
+      <span class="hero-caption">Lagos &mdash; Victoria Island</span>
     </div>
   </section>
 
@@ -398,7 +399,7 @@
             <div class="office-row"><dt>Email</dt><dd><a href="mailto:abuja@scp-law.com">abuja@scp-law.com</a></dd></div>
           </dl>
           <div class="office-actions">
-            <a class="btn btn--whatsapp" href="https://wa.me/2349030710071" target="_blank" rel="noopener" data-track="cta:whatsapp:abuja">Chat with us</a>
+            <a class="btn btn--whatsapp" href="https://wa.me/2349030710071" target="_blank" rel="noopener" data-track="cta:whatsapp:abuja">Chat with us<span class="visually-hidden"> (opens in a new tab)</span></a>
             <a class="btn btn--outline-ink" href="mailto:abuja@scp-law.com" data-track="cta:email:abuja">Send an email</a>
           </div>
           <a href="contact.html#abuja" class="link-underline link-underline--dark office-split-link">Directions and map</a>
@@ -419,7 +420,7 @@
           <input type="hidden" name="subject" value="Newsletter sign-up &#8212; homepage" />
           <input type="hidden" name="from_name" value="SimmonsCooper Partners website" />
           <input type="checkbox" name="botcheck" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <label class="field-label is-hidden" for="newsletterHome-email">Email address</label>
+          <label class="field-label visually-hidden" for="newsletterHome-email">Email address</label>
           <input class="input" id="newsletterHome-email" name="email" type="email" placeholder="Your email address" autocomplete="email" required />
           <button class="btn btn--primary" type="submit" data-track="form:submit:newsletterHome">Subscribe</button>
           <label class="check newsletter-consent" for="newsletterHome-consent"><input type="checkbox" id="newsletterHome-consent" name="consent" value="yes" required /> <span>I agree to receive email updates from SimmonsCooper Partners. I can unsubscribe at any time. See our <a href="privacy.html">Privacy Policy</a>.</span></label>
